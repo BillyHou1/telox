@@ -1,0 +1,19 @@
+[package]
+name = "telox-context"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "telox_context"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { workspace = true, features = ["derive"] }
+telox-intent = { workspace = true }
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }

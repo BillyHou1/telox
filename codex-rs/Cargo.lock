@@ -16239,6 +16239,52 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "adb6935a6f5c20170eeceb1a3835a49e12e19d792f6dd344ccc76a985ca5a6ca"
 
 [[package]]
+name = "telox-context"
+version = "0.0.0"
+dependencies = [
+ "pretty_assertions",
+ "serde",
+ "telox-intent",
+]
+
+[[package]]
+name = "telox-intent"
+version = "0.0.0"
+dependencies = [
+ "pretty_assertions",
+ "serde",
+ "thiserror 2.0.18",
+]
+
+[[package]]
+name = "telox-policy"
+version = "0.0.0"
+dependencies = [
+ "pretty_assertions",
+ "serde",
+]
+
+[[package]]
+name = "telox-providers"
+version = "0.0.0"
+dependencies = [
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.18",
+ "url",
+]
+
+[[package]]
+name = "telox-verify"
+version = "0.0.0"
+dependencies = [
+ "pretty_assertions",
+ "serde",
+ "thiserror 2.0.18",
+]
+
+[[package]]
 name = "tempfile"
 version = "3.27.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

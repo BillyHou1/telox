@@ -177,6 +177,11 @@ members = [
     "plugin-archive-verification",
     "plugin-materialization",
     "model-provider",
+    "telox-providers",
+    "telox-intent",
+    "telox-context",
+    "telox-policy",
+    "telox-verify",
 ]
 resolver = "2"
 
@@ -363,6 +368,11 @@ codex-workload-identity = { path = "workload-identity" }
 codex-windows-sandbox = { path = "windows-sandbox-rs" }
 codex-windows-sandbox-test-support = { path = "windows-sandbox-rs/tests/support" }
 core_test_support = { path = "core/tests/common" }
+telox-providers = { path = "telox-providers" }
+telox-intent = { path = "telox-intent" }
+telox-context = { path = "telox-context" }
+telox-policy = { path = "telox-policy" }
+telox-verify = { path = "telox-verify" }
 
 # External
 age = "0.12.1"

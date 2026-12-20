@@ -1,0 +1,18 @@
+[package]
+name = "telox-policy"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "telox_policy"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { workspace = true, features = ["derive"] }
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }

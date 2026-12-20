@@ -1,5 +1,15 @@
+Telox
+Copyright 2026 Boyu Hou (@BillyHou1)
+
+This product is a derivative work based on OpenAI Codex (https://github.com/openai/codex),
+licensed under the Apache License, Version 2.0.
+Telox is an independent open-source project and is not affiliated with or endorsed by OpenAI.
+
+--------------------------------------------------------------------------------
+Upstream Notice (preserved per Apache License 2.0, Section 4(d)):
+
 OpenAI Codex
-Copyright 2025 OpenAI
+Copyright 2025 OpenAI
 
 This project includes code derived from [Ratatui](https://github.com/ratatui/ratatui), licensed under the MIT license.
 Copyright (c) 2016-2022 Florian Dehau

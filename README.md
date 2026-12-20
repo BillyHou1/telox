@@ -1,81 +1,62 @@
-<p align="center"><strong>Codex CLI</strong> is a coding agent from OpenAI that runs locally on your computer.
-<p align="center">
-  <img src="https://github.com/openai/codex/blob/main/.github/codex-cli-splash.png" alt="Codex CLI splash" width="80%" />
-</p>
-</br>
-If you want Codex in your code editor (VS Code, Cursor, Windsurf), <a href="https://developers.openai.com/codex/ide">install in your IDE.</a>
-</br>If you want the desktop app experience, run <code>codex app</code> or visit <a href="https://chatgpt.com/codex?app-landing-page=true">the Codex App page</a>.
-</br>If you are looking for the <em>cloud-based agent</em> from OpenAI, <strong>Codex Web</strong>, go to <a href="https://chatgpt.com/codex">chatgpt.com/codex</a>.</p>
+# Telox
+
+**An open-source, multi-model, self-evolving, intent-driven Agent Harness built in Rust.**
+
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
+[![Rust: 1.99.1 / Edition 2024](https://img.shields.io/badge/Rust-1.99.1_(2024)-orange.svg)](./codex-rs/rust-toolchain.toml)
+
+> *Derived from Greek **Telos** (ultimate intent/purpose) + **Execution** — moving coding agents from fragile turn-by-turn chat loops to durable, intent-driven engineering.*
 
 ---
 
-## Quickstart
+## Why Telox?
 
-### Installing and running Codex CLI
+Most current coding agent harnesses remain bound to a **turn-driven chat-tape paradigm**, creating four structural failure modes on long-horizon engineering tasks:
 
-Run the following on Mac or Linux to install Codex CLI:
+1. **Human-as-Scheduler Fatigue**: Agents stop prematurely after sub-milestones (or due to post-compaction confirmation bias) and wait for a human to type *"continue"*.
+2. **Compaction Drift**: Multi-pass free-text LLM chat summarization erodes negative constraints, architectural boundaries, and original acceptance criteria.
+3. **Global Hijacking by Local Interventions**: When a human steers mid-run to fix a local defect, flat message histories elevate the local detour into the new primary objective.
+4. **Budget Blindness & Reward Hacking**: Unbounded continuation loops burn token quotas on minor modules or modify/skip tests to fake green builds.
 
-```shell
-curl -fsSL https://chatgpt.com/codex/install.sh | sh
+Furthermore, upstream `codex-rs` locked its wire layer exclusively to OpenAI's `/v1/responses` endpoint (`wire_api = "chat"` was removed). **Telox** evolves the `codex-rs` runtime and JSON-RPC 2.0 `app-server` into a **model-agnostic, stateful intent-stack harness** that learns from human operational decisions over time.
+
+---
+
+## Core Architecture (`codex-rs/telox-*`)
+
+Telox follows a **Seam-and-Sibling** architecture on top of `codex-rs`, isolating new intelligence in five dedicated Rust workspace crates while maintaining compatibility with `codex-extension-api` and `app-server`:
+
+| Crate | Purpose |
+| :--- | :--- |
+| **[`telox-providers`](./codex-rs/telox-providers)** | **Multi-Model Native Dialects & Tool Grammars**: Direct support for `OpenAiResponses`, `AnthropicMessages` (preserving `thinking` + `signature` and cache breakpoints), `GeminiGenerateContent` (preserving `thoughtSignature`), and `OpenAiChatCompletions` (DeepSeek, Qwen, OpenRouter, Ollama, vLLM). Pairs each model family with its native edit surface (`apply_patch`, `str_replace`, or structured `edit_file`) and supports role-based heterogeneous routing (`Planner`, `Executor`, `Explorer`, `Verifier`). |
+| **[`telox-intent`](./codex-rs/telox-intent)** | **Versioned Intent Contracts & Stateful Goal Stack**: Separates `hard_invariants`, `deliverables`, and `falsifiable_assumptions` (triggering `Intent Renegotiation` when evidence falsifies a premise). Implements a side-effect-aware `GoalStack` (`push` isolated human steering -> `pop` compact `FrameReturnReceipt` -> check parent dependency invalidation). |
+| **[`telox-context`](./codex-rs/telox-context)** | **Deterministic State Projection**: Replaces lossy multi-pass LLM chat summaries with clean per-step projections (`IntentContract + ActiveStackPath + LearnedPolicies + FailedAttemptBlacklist + RecentRawTurns`) plus progressive MCP tool schema disclosure. |
+| **[`telox-policy`](./codex-rs/telox-policy)** | **Self-Growing Decision Policy Engine**: Learns recurring architectural and operational choices across `Session > Repository (.telox/policies.toml) > GlobalUser`, graduating rules along a 4-stage trust ladder (`HardGate` for irreversible L3 actions, `Renegotiate` -> `ShadowConfirm` -> `AutonomousWithAudit`) with instant demotion upon user revert/override. |
+| **[`telox-verify`](./codex-rs/telox-verify)** | **Privilege-Separated Verification & Progress Circuit Breaker**: Guards protected test/contract paths against reward hacking, detects silent assertion shrinkage or injected skip decorators, enforces `SubBudgetLease` caps on subagents, and trips circuit breakers on repeated error signatures or file edit churn. |
+
+---
+
+## Documentation
+
+- **[System Architecture & M0–M4 Roadmap](./docs/telox/ARCHITECTURE.md)**
+- **[Upstream `codex-rs` Audit & Gap Analysis](./docs/telox/UPSTREAM_GAP_ANALYSIS.md)**
+- **[Repository Map for Coding Agents (`AGENTS.md`)](./AGENTS.md)**
+
+---
+
+## Quick Verification
+
+Requires Rust `1.99.1` (`edition = "2024"`, managed automatically via [`codex-rs/rust-toolchain.toml`](./codex-rs/rust-toolchain.toml)):
+
+```bash
+cd codex-rs
+cargo test -p telox-providers -p telox-intent -p telox-context -p telox-policy -p telox-verify
+cargo clippy -p telox-providers -p telox-intent -p telox-context -p telox-policy -p telox-verify --all-targets -- -D warnings
 ```
 
-Run the following on Windows to install Codex CLI:
+---
 
-```shell
-powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"
-```
+## License & Attribution
 
-The standalone installers download from `https://releases.openai.com/codex` by default and fall back to GitHub Releases if a metadata or asset download is unavailable. To force GitHub Releases, set `CODEX_INSTALLER_USE_RELEASES_OPENAI_COM` to `false` (`0` and `no` are also accepted):
-
-```shell
-curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_INSTALLER_USE_RELEASES_OPENAI_COM=false sh
-```
-
-```powershell
-$env:CODEX_INSTALLER_USE_RELEASES_OPENAI_COM='false'; irm https://chatgpt.com/codex/install.ps1 | iex
-```
-
-Codex CLI can also be installed via the following package managers:
-
-```shell
-# Install using npm
-npm install -g @openai/codex
-```
-
-```shell
-# Install using Homebrew
-brew install --cask codex
-```
-
-Then simply run `codex` to get started.
-
-<details>
-<summary>You can also go to the <a href="https://github.com/openai/codex/releases/latest">latest GitHub Release</a> and download the appropriate binary for your platform.</summary>
-
-Each GitHub Release contains many executables, but in practice, you likely want one of these:
-
-- macOS
-  - Apple Silicon/arm64: `codex-aarch64-apple-darwin.tar.gz`
-  - x86_64 (older Mac hardware): `codex-x86_64-apple-darwin.tar.gz`
-- Linux
-  - x86_64: `codex-x86_64-unknown-linux-musl.tar.gz`
-  - arm64: `codex-aarch64-unknown-linux-musl.tar.gz`
-
-Each archive contains a single entry with the platform baked into the name (e.g., `codex-x86_64-unknown-linux-musl`), so you likely want to rename it to `codex` after extracting it.
-
-</details>
-
-### Using Codex with your ChatGPT plan
-
-Run `codex` and select **Sign in with ChatGPT**. We recommend signing into your ChatGPT account to use Codex as part of your Plus, Pro, Business, Edu, or Enterprise plan. [Learn more about what's included in your ChatGPT plan](https://help.openai.com/en/articles/11369540-codex-in-chatgpt).
-
-You can also use Codex with an API key, but this requires [additional setup](https://developers.openai.com/codex/auth#sign-in-with-an-api-key).
-
-## Docs
-
-- [**Codex Documentation**](https://developers.openai.com/codex)
-- [**Contributing**](./docs/contributing.md)
-- [**Installing & building**](./docs/install.md)
-- [**Open source fund**](./docs/open-source-fund.md)
-
-This repository is licensed under the [Apache-2.0 License](LICENSE).
+Licensed under the [Apache License, Version 2.0](./LICENSE).  
+Telox builds upon the open-source `codex-rs` runtime from [openai/codex](https://github.com/openai/codex) (see [`NOTICE`](./NOTICE)). Telox is an independent open-source engineering project and is not affiliated with or endorsed by OpenAI.
